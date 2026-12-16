@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр-тест: алкадиены — 10 класс</title>
+<style>
+:root{
+  --ink:#203047;--muted:#64748b;--paper:#f4f7fb;--card:#fff;
+  --line:#dbe4ef;--accent:#2864a5;--accent2:#eaf2fb;
+  --good:#167447;--goodbg:#e9f7ef;--bad:#b42318;--badbg:#fff0ee;
+  --warn:#8a5a00;--warnbg:#fff7df;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(135deg,#173d67,#3275ad);color:white;padding:34px 18px 30px}
+.hero{max-width:940px;margin:auto}
+.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;opacity:.85;font-weight:700}
+h1{font-size:clamp(1.8rem,4vw,2.55rem);line-height:1.15;margin:8px 0 10px}
+header p{margin:0;color:#e6f0fb}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+.meta span{background:#ffffff20;border:1px solid #ffffff40;border-radius:999px;padding:5px 12px;font-size:.9rem}
+main{max-width:940px;margin:26px auto 60px;padding:0 16px}
+.intro,.part,.question,.result{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #1e3a5f0a}
+.intro{padding:20px 22px;margin-bottom:20px}
+.intro h2{font-size:1.12rem;margin:0 0 8px}
+.intro p{margin:6px 0;color:var(--muted)}
+.part{padding:18px 20px;margin:24px 0 14px;background:#edf3f9;border-color:#d7e3f0;box-shadow:none}
+.part h2{font-size:1.18rem;margin:0}
+.question{padding:20px 22px;margin:14px 0}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.qtitle{font-weight:750;font-size:1.04rem}
+.qtype{font-size:.78rem;color:var(--accent);background:var(--accent2);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.prompt{margin:8px 0 14px}
+.options{display:grid;gap:9px}
+.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer;transition:.15s;background:#fff}
+.option:hover{border-color:#8db3da;background:#f8fbff}
+.option input{margin-top:5px;accent-color:var(--accent);width:17px;height:17px;flex:0 0 auto}
+.option:has(input:checked){border-color:var(--accent);background:#f0f6fd}
+.letter{font-weight:750;color:var(--accent);min-width:20px}
+.answer-input{width:100%;max-width:440px;border:1px solid #b9c8d9;border-radius:10px;padding:12px 13px;font:inherit;background:white;color:var(--ink)}
+.answer-input:focus,select:focus{outline:3px solid #2864a533;border-color:var(--accent)}
+.match-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.65fr);gap:9px;align-items:center}
+.match-row{display:contents}
+.match-label{padding:10px 12px;background:#f7f9fc;border:1px solid var(--line);border-radius:9px}
+select{width:100%;border:1px solid #b9c8d9;border-radius:9px;padding:10px;background:white;font:inherit;color:var(--ink)}
+.note{font-size:.9rem;color:var(--muted);margin-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
+button{border:0;border-radius:11px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:white;box-shadow:0 3px 9px #2864a533}
+.primary:hover{background:#1e548e}
+.secondary{background:#e5edf6;color:var(--ink)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.result{padding:22px;margin:20px 0;display:none}
+.result.show{display:block}
+.scoreline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.score{font-size:2.25rem;font-weight:800;color:var(--accent)}
+.progress{height:10px;background:#e7edf4;border-radius:20px;overflow:hidden;margin:12px 0 18px}
+.progress>div{height:100%;background:linear-gradient(90deg,#2864a5,#54a1d8);width:0}
+.review{border-top:1px solid var(--line);padding:15px 0}
+.review:first-of-type{border-top:0}
+.review h3{font-size:1rem;margin:0 0 6px}
+.status{font-size:.84rem;font-weight:750;border-radius:999px;padding:3px 9px;display:inline-block;margin-bottom:7px}
+.correct{background:var(--goodbg);color:var(--good)}
+.partial{background:var(--warnbg);color:var(--warn)}
+.incorrect{background:var(--badbg);color:var(--bad)}
+.explain{color:#46566b;margin:5px 0 0}
+.key{font-size:.92rem;color:#34465c;margin-top:5px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 28px}
+@media(max-width:600px){
+ header{padding:27px 17px}.question{padding:17px}.intro{padding:17px}
+ .qhead{align-items:flex-start;flex-direction:column;gap:5px}
+ .match-grid{grid-template-columns:1fr 112px;gap:7px}
+ .match-label{padding:9px;font-size:.93rem}
+ button{width:100%}
+}
+@media print{
+ body{background:white}.actions,footer{display:none!important}
+ .question,.intro,.part,.result{box-shadow:none;break-inside:avoid}
+ header{background:white;color:#203047;padding:10px 0}
+ header p{color:#203047}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <div class="eyebrow">Органическая химия · 10 класс</div>
+    <h1>Тренажёр-тест: алкадиены</h1>
+    <p>Проверь знания о строении, свойствах, получении и применении алкадиенов.</p>
+    <div class="meta"><span>15 заданий</span><span>20 баллов</span><span>Автоматическая проверка</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>Инструкция</h2>
+    <p>Внимательно прочитай задания и выбери или введи ответы. В заданиях с несколькими правильными ответами отметь все подходящие варианты. В заданиях на соответствие выбери вариант для каждой строки.</p>
+    <p>Проверка выполняется только после нажатия кнопки <b>«Завершить тест»</b>. После проверки появятся результат, правильные ответы и пояснения.</p>
+    <p><b>Система оценивания:</b> один ответ и ввод ответа — 1 балл; несколько ответов — до 2 баллов; соответствие — до 2 баллов.</p>
+  </section>
+
+  <form id="quiz">
+    <section class="part"><h2>Часть 1. Общая формула, классификация, названия</h2></section>
+
+    <section class="question" data-q="1">
+      <div class="qhead"><div class="qtitle">Задание 1 · 1 балл</div><span class="qtype">Один ответ</span></div>
+      <p class="prompt">Какая формула является общей формулой алкадиенов?</p>
+      <div class="options">
+        <label class="option"><input type="radio" name="q1" value="A"><span class="letter">А)</span><span>CₙH₂ₙ₊₂</span></label>
+        <label class="option"><input type="radio" name="q1" value="B"><span class="letter">Б)</span><span>CₙH₂ₙ</span></label>
+        <label class="option"><input type="radio" name="q1" value="C"><span class="letter">В)</span><span>CₙH₂ₙ₋₂</span></label>
+        <label class="option"><input type="radio" name="q1" value="D"><span class="letter">Г)</span><span>CₙH₂ₙ₋₆</span></label>
+      </div>
+    </section>
+
+    <section class="question" data-q="2">
+      <div class="qhead"><div class="qtitle">Задание 2 · 1 балл</div><span class="qtype">Ввод ответа</span></div>
+      <p class="prompt">Назовите по номенклатуре ИЮПАК вещество со структурной формулой CH₂=CH–CH=CH₂. Запишите название.</p>
+      <input class="answer-input" type="text" name="q2" autocomplete="off" placeholder="Введите название вещества">
+    </section>
+
+    <section class="question" data-q="3">
+      <div class="qhead"><div class="qtitle">Задание 3 · 1 балл</div><span class="qtype">Один ответ</span></div>
+      <p class="prompt">Как называется вещество со структурной формулой CH₂=C(CH₃)–CH=CH₂ по номенклатуре ИЮПАК?</p>
+      <div class="options">
+        <label class="option"><input type="radio" name="q3" value="A"><span class="letter">А)</span><span>2-метилбутадиен-1,3</span></label>
+        <label class="option"><input type="radio" name="q3" value="B"><span class="letter">Б)</span><span>3-метилбутадиен-1,3</span></label>
+        <label class="option"><input type="radio" name="q3" value="C"><span class="letter">В)</span><span>2-метилбутадиен-1,4</span></label>
+        <label class="option"><input type="radio" name="q3" value="D"><span class="letter">Г)</span><span>изопентан</span></label>
+      </div>
+    </section>
+
+    <section class="question" data-q="4">
+      <div class="qhead"><div class="qtitle">Задание 4 · 2 балла</div><span class="qtype">Соответствие</span></div>
+      <p class="prompt">Установите соответствие между структурной формулой алкадиена и его названием.</p>
+      <div class="match-grid">
+        <div class="match-label">1) CH₂=C=CH₂</div><select name="q4_1" aria-label="Название для формулы 1"><option value="">Выберите</option><option value="A">А</option><option value="B">Б</option><option value="C">В</option><option value="D">Г</option><option value="E">Д</option></select>
+        <div class="match-label">2) CH₂=CH–CH₂–CH=CH₂</div><select name="q4_2" aria-label="Название для формулы 2"><option value="">Выберите</option><option value="A">А</option><option value="B">Б</option><option value="C">В</option><option value="D">Г</option><option value="E">Д</option></select>
+        <div class="match-label">3) CH₂=CH–CH=CH–CH₃</div><select name="q4_3" aria-label="Название для формулы 3"><option value="">Выберите</option><option value="A">А</option><option value="B">Б</option><option value="C">В</option><option value="D">Г</option><option value="E">Д</option></select>
+        <div class="match-label">4) CH₂=C(CH₃)–CH=CH₂</div><select name="q4_4" aria-label="Название для формулы 4"><option value="">Выберите</option><option value="A">А</option><option value="B">Б</option><option value="C">В</option><option value="D">Г</option><option value="E">Д</option></select>
+      </div>
+      <div class="note">А) пентадиен-1,3 · Б) пропадиен-1,2 · В) 2-метилбутадиен-1,3 · Г) пентадиен-1,4 · Д) бутадиен-1,3</div>
+    </section>
+
+    <section class="question" data-q="5">
+      <div class="qhead"><div class="qtitle">Задание 5 · 2 балла</div><span class="qtype">Несколько ответов</span></div>
+      <p class="prompt">Выберите все вещества, в молекулах которых двойные связи сопряжены (разделены одной одинарной связью).</p>
+      <div class="options">
+        <label class="option"><input type="checkbox" name="q5" value="A"><span class="letter">А)</span><span>бутадиен-1,3</span></label>
+        <label class="option"><input type="checkbox" name="q5" value="B"><span class="letter">Б)</span><span>пентадиен-1,4</span></label>
+        <label class="option"><input type="checkbox" name="q5" value="C"><span class="letter">В)</span><span>2-метилбутадиен-1,3</span></label>
+        <label class="option"><input type="checkbox" name="q5" value="D"><span class="letter">Г)</span><span>пропадиен-1,2</span></label>
+        <label class="option"><input type="checkbox" name="q5" value="E"><span class="letter">Д)</span><span>пентадиен-1,3</span></label>
+        <label class="option"><input type="checkbox" name="q5" value="F"><span class="letter">Е)</span><span>гексадиен-1,5</span></label>
+      </div>
+    </section>
+
+    <section class="part"><h2>Часть 2. Химические свойства</h2></section>
+
+    <section class="question" data-q="6">
+      <div class="qhead"><div class="qtitle">Задание 6 · 1 балл</div><span class="qtype">Один ответ</span></div>
+      <p class="prompt">Какое вещество образуется при 1,4-присоединении 1 моль брома к 1 моль бутадиена-1,3?</p>
+      <div class="options">
+        <label class="option"><input type="radio" name="q6" value="A"><span class="letter">А)</span><span>3,4-дибромбутен-1</span></label>
+        <label class="option"><input type="radio" name="q6" value="B"><span class="letter">Б)</span><span>1,4-дибромбутен-2</span></label>
+        <label class="option"><input type="radio" name="q6" value="C"><span class="letter">В)</span><span>1,2,3,4-тетрабромбутан</span></label>
+        <label class="option"><input type="radio" name="q6" value="D"><span class="letter">Г)</span><span>1,4-дибромбутан</span></label>
+      </div>
+    </section>
+
+    <section class="question" data-q="7">
+      <div class="qhead"><div class="qtitle">Задание 7 · 2 балла</div><span class="qtype">Несколько ответов</span></div>
+      <p class="prompt">Выберите все вещества, с которыми реагирует бутадиен-1,3.</p>
+      <div class="options">
+        <label class="option"><input type="checkbox" name="q7" value="A"><span class="letter">А)</span><span>бромная вода</span></label>
+        <label class="option"><input type="checkbox" name="q7" value="B"><span class="letter">Б)</span><span>водород (катализатор Ni, нагревание)</span></label>
+        <label class="option"><input type="checkbox" name="q7" value="C"><span class="letter">В)</span><span>водный раствор KMnO₄</span></label>
+        <label class="option"><input type="checkbox" name="q7" value="D"><span class="letter">Г)</span><span>водный раствор NaOH</span></label>
+        <label class="option"><input type="checkbox" name="q7" value="E"><span class="letter">Д)</span><span>вода (без катализатора, при комнатной температуре)</span></label>
+      </div>
+    </section>
+
+    <section class="question" data-q="8">
+      <div class="qhead"><div class="qtitle">Задание 8 · 1 балл</div><span class="qtype">Один ответ</span></div>
+      <p class="prompt">Какое вещество получают при полимеризации 2-метилбутадиена-1,3 (изопрена)?</p>
+      <div class="options">
+        <label class="option"><input type="radio" name="q8" value="A"><span class="letter">А)</span><span>полиэтилен</span></label>
+        <label class="option"><input type="radio" name="q8" value="B"><span class="letter">Б)</span><span>изопреновый каучук</span></label>
+        <label class="option"><input type="radio" name="q8" value="C"><span class="letter">В)</span><span>полипропилен</span></label>
+        <label class="option"><input type="radio" name="q8" value="D"><span class="letter">Г)</span><span>поливинилхлорид</span></label>
+      </div>
+    </section>
+
+    <section class="question" data-q="9">
+      <div class="qhead"><div class="qtitle">Задание 9 · 2 балла</div><span class="qtype">Соответствие</span></div>
+      <p class="prompt">Установите соответствие между реагентом (условиями) и основным продуктом его реакции с бутадиеном-1,3.</p>
+      <div class="match-grid">
+        <div class="match-label">1) H₂ (избыток, Ni, нагревание)</div><select name="q9_1" aria-label="Продукт для реакции 1"><option value="">Выберите</option><option value="A">А</option><option value="B">Б</option><option value="C">В</option><option value="D">Г</option><option value="E">Д</option></select>
+        <div class="match-label">2) Br₂ (избыток)</div><select name="q9_2" aria-label="Продукт для реакции 2"><option value="">Выберите</option><option value="A">А</option><option value="B">Б</option><option value="C">В</option><option value="D">Г</option><option value="E">Д</option></select>
+        <div class="match-label">3) O₂ (избыток, горение)</div><select name="q9_3" aria-label="Продукт для реакции 3"><option value="">Выберите</option><option value="A">А</option><option value="B">Б</option><option value="C">В</option><option value="D">Г</option><option value="E">Д</option></select>
+        <div class="match-label">4) полимеризация (катализатор)</div><select name="q9_4" aria-label="Продукт для реакции 4"><option value="">Выберите</option><option value="A">А</option><option value="B">Б</option><option value="C">В</option><option value="D">Г</option><option value="E">Д</option></select>
+      </div>
+      <div class="note">А) бутан · Б) 1,2,3,4-тетрабромбутан · В) углекислый газ и вода · Г) бутадиеновый (дивиниловый) каучук · Д) бутен-1</div>
+    </section>
+
+    <section class="part"><h2>Часть 3. Способы получения</h2></section>
+
+    <section class="question" data-q="10">
+      <div class="qhead"><div class="qtitle">Задание 10 · 1 балл</div><span class="qtype">Один ответ</span></div>
+      <p class="prompt">Какое уравнение описывает получение бутадиена-1,3 из этанола по методу Лебедева (катализатор ZnO и Al₂O₃, 425 °C)?</p>
+      <div class="options">
+        <label class="option"><input type="radio" name="q10" value="A"><span class="letter">А)</span><span>2C₂H₅OH → CH₂=CH–CH=CH₂ + 2H₂O + H₂</span></label>
+        <label class="option"><input type="radio" name="q10" value="B"><span class="letter">Б)</span><span>C₂H₅OH → C₂H₄ + H₂O</span></label>
+        <label class="option"><input type="radio" name="q10" value="C"><span class="letter">В)</span><span>2CH₄ → C₂H₂ + 3H₂</span></label>
+        <label class="option"><input type="radio" name="q10" value="D"><span class="letter">Г)</span><span>C₄H₁₀ → C₄H₈ + H₂</span></label>
+      </div>
+    </section>
+
+    <section class="question" data-q="11">
+      <div class="qhead"><div class="qtitle">Задание 11 · 2 балла</div><span class="qtype">Несколько ответов</span></div>
+      <p class="prompt">Выберите все реакции, в которых можно получить бутадиен-1,3.</p>
+      <div class="options">
+        <label class="option"><input type="checkbox" name="q11" value="A"><span class="letter">А)</span><span>превращение этанола по методу Лебедева</span></label>
+        <label class="option"><input type="checkbox" name="q11" value="B"><span class="letter">Б)</span><span>дегидрирование бутана (катализатор, нагревание)</span></label>
+        <label class="option"><input type="checkbox" name="q11" value="C"><span class="letter">В)</span><span>дегидрирование бутена-1 (катализатор, нагревание)</span></label>
+        <label class="option"><input type="checkbox" name="q11" value="D"><span class="letter">Г)</span><span>гидратация этилена</span></label>
+        <label class="option"><input type="checkbox" name="q11" value="E"><span class="letter">Д)</span><span>гидрирование ацетилена</span></label>
+      </div>
+    </section>
+
+    <section class="part"><h2>Часть 4. Окислительно-восстановительная реакция и расчётные задачи</h2></section>
+
+    <section class="question" data-q="12">
+      <div class="qhead"><div class="qtitle">Задание 12 · 1 балл</div><span class="qtype">Ввод ответа</span></div>
+      <p class="prompt">Расставьте коэффициенты методом электронного баланса в уравнении окисления бутадиена-1,3 водным раствором перманганата калия:</p>
+      <p><b>C₄H₆ + KMnO₄ + H₂O → C₄H₁₀O₄ + MnO₂ + KOH</b></p>
+      <p class="prompt">Продуктом окисления углеводорода является бутантетраол-1,2,3,4 C₄H₁₀O₄. Запишите сумму всех коэффициентов.</p>
+      <input class="answer-input" type="text" name="q12" inputmode="numeric" autocomplete="off" placeholder="Сумма коэффициентов">
+    </section>
+
+    <section class="question" data-q="13">
+      <div class="qhead"><div class="qtitle">Задание 13 · 1 балл</div><span class="qtype">Ввод ответа</span></div>
+      <p class="prompt">Какой объём бутадиена-1,3 (н. у.) в литрах можно получить по методу Лебедева из 92 г этанола (выход 100 %)? Запишите число.</p>
+      <input class="answer-input" type="text" name="q13" inputmode="decimal" autocomplete="off" placeholder="Объём, л">
+    </section>
+
+    <section class="question" data-q="14">
+      <div class="qhead"><div class="qtitle">Задание 14 · 1 балл</div><span class="qtype">Ввод ответа</span></div>
+      <p class="prompt">Для полного гидрирования бутадиена-1,3 до бутана израсходовали 4,48 л водорода (н. у.). Какая масса бутадиена-1,3 в граммах вступила в реакцию (выход 100 %)? Запишите число.</p>
+      <input class="answer-input" type="text" name="q14" inputmode="decimal" autocomplete="off" placeholder="Масса, г">
+    </section>
+
+    <section class="question" data-q="15">
+      <div class="qhead"><div class="qtitle">Задание 15 · 1 балл</div><span class="qtype">Ввод ответа</span></div>
+      <p class="prompt">Относительная плотность паров алкадиена по водороду равна 34. Запишите молекулярную формулу алкадиена.</p>
+      <input class="answer-input" type="text" name="q15" autocomplete="off" placeholder="Например, C5H8">
+    </section>
+
+    <div class="actions" id="actions">
+      <button class="primary" type="submit" id="finish">Завершить тест</button>
+      <button class="secondary" type="reset" id="reset">Очистить ответы</button>
+    </div>
+  </form>
+
+  <section class="result" id="result" aria-live="polite">
+    <div class="scoreline"><span class="score" id="score">0/20</span><strong id="percent">0%</strong></div>
+    <div id="summary"></div>
+    <div class="progress"><div id="progressFill"></div></div>
+    <h2>Разбор ответов</h2>
+    <div id="reviews"></div>
+    <div class="actions"><button class="primary" type="button" id="again">Пройти ещё раз</button><button class="secondary" type="button" onclick="window.print()">Распечатать результат</button></div>
+  </section>
+</main>
+<footer>Учебный тренажёр по органической химии · Алкадиены · 10 класс</footer>
+
+<script>
+const explanations = {
+1:{title:"Общая формула алкадиенов",key:"В) CₙH₂ₙ₋₂",explain:"Общая формула ациклических алкадиенов с двумя двойными связями — CₙH₂ₙ₋₂. Такую же формулу имеют алкины, поэтому эти классы являются межклассовыми изомерами."},
+2:{title:"Название бутадиена",key:"бутадиен-1,3",explain:"Главная цепь содержит четыре атома углерода. Двойные связи начинаются у первого и третьего атомов."},
+3:{title:"Название изопрена",key:"А) 2-метилбутадиен-1,3",explain:"Главная цепь содержит четыре атома углерода; двойные связи находятся у первого и третьего атомов, метильный заместитель — у второго. Это вещество также называют изопреном."},
+4:{title:"Номенклатура алкадиенов",key:"1–Б, 2–Г, 3–А, 4–В",explain:"1 — пропадиен-1,2; 2 — пентадиен-1,4; 3 — пентадиен-1,3; 4 — 2-метилбутадиен-1,3. Бутадиен-1,3 (Д) — лишний вариант."},
+5:{title:"Сопряжённые диены",key:"А, В, Д",explain:"В сопряжённых диенах двойные связи разделены одной одинарной связью. Это бутадиен-1,3, 2-метилбутадиен-1,3 и пентадиен-1,3. В пентадиене-1,4 и гексадиене-1,5 связи изолированные, а в пропадиене-1,2 — кумулированные."},
+6:{title:"1,4-присоединение брома",key:"Б) 1,4-дибромбутен-2",explain:"При 1,4-присоединении к сопряжённому диену двойная связь смещается в середину цепи. Продукт: BrCH₂–CH=CH–CH₂Br."},
+7:{title:"Химические свойства бутадиена",key:"А, Б, В",explain:"Бутадиен-1,3 реагирует с бромной водой, водородом в присутствии катализатора и водным раствором KMnO₄. С водным раствором NaOH и водой без катализатора при комнатной температуре он не реагирует."},
+8:{title:"Полимеризация изопрена",key:"Б) изопреновый каучук",explain:"При полимеризации изопрена образуется изопреновый каучук: nCH₂=C(CH₃)–CH=CH₂ → (–CH₂–C(CH₃)=CH–CH₂–)ₙ."},
+9:{title:"Продукты реакций бутадиена",key:"1–А, 2–Б, 3–В, 4–Г",explain:"1 — бутан; 2 — 1,2,3,4-тетрабромбутан; 3 — углекислый газ и вода; 4 — бутадиеновый (дивиниловый) каучук. Бутен-1 (Д) — лишний вариант."},
+10:{title:"Метод Лебедева",key:"А)",explain:"По методу Лебедева из двух молекул этанола получают бутадиен-1,3, воду и водород: 2C₂H₅OH → CH₂=CH–CH=CH₂ + 2H₂O + H₂."},
+11:{title:"Способы получения бутадиена",key:"А, Б, В",explain:"Бутадиен можно получить по методу Лебедева, а также дегидрированием бутана (через бутены) и дегидрированием бутена-1. Гидратация этилена даёт этанол, гидрирование ацетилена — этен или этан."},
+12:{title:"Окислительно-восстановительная реакция",key:"26",explain:"Уравнение: 3C₄H₆ + 4KMnO₄ + 8H₂O → 3C₄H₁₀O₄ + 4MnO₂ + 4KOH. Сумма коэффициентов: 3 + 4 + 8 + 3 + 4 + 4 = 26."},
+13:{title:"Расчёт объёма бутадиена",key:"22,4 л",explain:"M(C₂H₅OH) = 46 г/моль; n = 92/46 = 2 моль. По уравнению из 2 моль этанола получается 1 моль бутадиена. При н. у. его объём равен 22,4 л."},
+14:{title:"Расчёт массы бутадиена",key:"5,4 г",explain:"n(H₂) = 4,48/22,4 = 0,2 моль. На 1 моль бутадиена требуется 2 моль H₂, поэтому n(C₄H₆) = 0,1 моль. M(C₄H₆) = 54 г/моль; m = 5,4 г."},
+15:{title:"Молекулярная формула алкадиена",key:"C₅H₈",explain:"M = 34 × 2 = 68 г/моль. Для алкадиенов CₙH₂ₙ₋₂: 14n − 2 = 68, откуда n = 5. Формула — C₅H₈."}
+};
+
+function selected(name){const el=document.querySelector(`[name="${name}"]:checked`);return el?el.value:""}
+function selectedSet(name){return [...document.querySelectorAll(`[name="${name}"]:checked`)].map(x=>x.value).sort()}
+function normalizeText(s){return (s||"").toLowerCase().replace(/[₀-₉]/g,c=>String("₀₁₂₃₄₅₆₇₈₉".indexOf(c))).replace(/[‐‑‒–—−]/g,"-").replace(/\s+/g,"").replace(/[.,]/g,"").replace(/ё/g,"е")}
+function normalizeNumber(s){return (s||"").trim().replace(/\s/g,"").replace(",",".")}
+function exactSet(a,b){return a.length===b.length&&a.every((v,i)=>v===b[i])}
+function multiScore(got,correct){
+ const errors=got.filter(x=>!correct.includes(x)).length+correct.filter(x=>!got.includes(x)).length;
+ return errors===0?2:errors===1?1:0;
+}
+function matchScore(prefix,correct){
+ let count=0;for(let i=1;i<=4;i++)if(document.querySelector(`[name="${prefix}_${i}"]`).value===correct[i-1])count++;
+ return count===4?2:count>2?1:0;
+}
+function makeReview(n,score,max,detail){
+ const d=explanations[n],status=score===max?"Верно":score>0?"Частично верно":"Неверно";
+ const cls=score===max?"correct":score>0?"partial":"incorrect";
+ return `<div class="review"><h3>Задание ${n}. ${d.title} <span style="color:#64748b;font-weight:500">— ${score}/${max} балл${max===1?"":"а"}</span></h3><span class="status ${cls}">${status}</span>${detail?`<div class="key">${detail}</div>`:""}<div class="key"><b>Правильный ответ:</b> ${d.key}</div><p class="explain">${d.explain}</p></div>`;
+}
+function finish(e){
+ e.preventDefault();
+ const scores={};
+ scores[1]=selected("q1")==="C"?1:0;
+ const q2=normalizeText(document.querySelector('[name="q2"]').value);
+ scores[2]=["бутадиен13","бута13диен","бутадиен1,3","бутадиен-1,3","бута-1,3-диен"].some(x=>normalizeText(x)===q2)?1:0;
+ scores[3]=selected("q3")==="A"?1:0;
+ const m4=[ "B","D","A","C" ];scores[4]=matchScore("q4",m4);
+ const s5=selectedSet("q5");scores[5]=multiScore(s5,["A","C","E"]);
+ scores[6]=selected("q6")==="B"?1:0;
+ const s7=selectedSet("q7");scores[7]=multiScore(s7,["A","B","C"]);
+ scores[8]=selected("q8")==="B"?1:0;
+ scores[9]=matchScore("q9",["A","B","C","D"]);
+ scores[10]=selected("q10")==="A"?1:0;
+ const s11=selectedSet("q11");scores[11]=multiScore(s11,["A","B","C"]);
+ scores[12]=normalizeNumber(document.querySelector('[name="q12"]').value)==="26"?1:0;
+ scores[13]=normalizeNumber(document.querySelector('[name="q13"]').value)==="22.4"?1:0;
+ scores[14]=normalizeNumber(document.querySelector('[name="q14"]').value)==="5.4"?1:0;
+ const q15=normalizeText(document.querySelector('[name="q15"]').value);
+ scores[15]=["c5h8","пентадиен"].includes(q15)?1:0;
+ let total=Object.values(scores).reduce((a,b)=>a+b,0);
+ let max=20;
+ let reviews="";
+ for(let n=1;n<=15;n++){
+  let detail="";
+  if(n===4||n===9){
+   const p=n===4?"q4":"q9";detail="Ваш ответ: "+[1,2,3,4].map(i=>`${i}–${document.querySelector(`[name="${p}_${i}"]`).value||"—"}`).join(", ");
+  }else if(n===5||n===7||n===11){
+   const p=n===5?"q5":n===7?"q7":"q11";const vals=selectedSet(p);detail="Ваш ответ: "+(vals.length?vals.join(", "):"нет выбранных вариантов");
+  }else if(n===1||n===3||n===6||n===8||n===10){
+   detail="Ваш ответ: "+(selected("q"+n)||"нет ответа");
+  }else{
+   detail="Ваш ответ: "+(document.querySelector(`[name="q${n}"]`).value.trim()||"нет ответа");
+  }
+  reviews+=makeReview(n,scores[n],(n===4||n===5||n===7||n===9||n===11)?2:1,detail);
+ }
+ document.getElementById("score").textContent=`${total}/${max}`;
+ document.getElementById("percent").textContent=`${Math.round(total/max*100)}%`;
+ document.getElementById("summary").textContent=total===20?"Отличная работа! Все задания выполнены без потери баллов.":total>=15?"Хороший результат! Посмотри пояснения к заданиям, в которых были ошибки.":total>=10?"Неплохая основа. Разбери ошибки и попробуй пройти тест ещё раз.":"Рекомендуем повторить тему и затем вернуться к тренажёру.";
+ document.getElementById("progressFill").style.width=(total/max*100)+"%";
+ document.getElementById("reviews").innerHTML=reviews;
+ document.getElementById("result").classList.add("show");
+ document.querySelectorAll("#quiz input,#quiz select,#finish").forEach(el=>el.disabled=true);
+ document.getElementById("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("quiz").addEventListener("submit",finish);
+function resetQuiz(){
+ document.getElementById("result").classList.remove("show");
+ document.querySelectorAll("#quiz input,#quiz select,#finish").forEach(el=>el.disabled=false);
+ document.getElementById("progressFill").style.width="0";
+ document.getElementById("quiz").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("again").addEventListener("click",()=>{document.getElementById("quiz").reset();resetQuiz()});
+document.getElementById("reset").addEventListener("click",()=>{setTimeout(resetQuiz,0)});
+</script>
+</body>
+</html>
